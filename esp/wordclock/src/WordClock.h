@@ -19,9 +19,8 @@ private:
     ClockDisplayHAL *clockDisplayHAL;
     WiFiTimeManager *networkManager;
     GifPlayer *gifPlayer;
-    bool gifDownloaded;
 
-    void downloadGIF();
+    void downloadAndPlayRandomGIF();
     void highlightWord(const String &word, uint32_t color = 0xFFFFFF);
     String getMinutesWord(int minute);
     uint32_t getRandomColor();

@@ -11,36 +11,48 @@ const uint32_t COLORS[] = {
     0xFFFFFF,
     0xA52A2A};
 
+const char *GIF_URLS[] = {
+    "https://raw.githubusercontent.com/markgwharry/word-clock/main/esp/wordclock/gifs/heart.gif",
+    "https://raw.githubusercontent.com/markgwharry/word-clock/main/esp/wordclock/gifs/smiley.gif",
+    "https://raw.githubusercontent.com/markgwharry/word-clock/main/esp/wordclock/gifs/star.gif",
+    "https://raw.githubusercontent.com/markgwharry/word-clock/main/esp/wordclock/gifs/rainbow.gif",
+    "https://raw.githubusercontent.com/markgwharry/word-clock/main/esp/wordclock/gifs/fireworks.gif",
+    "https://raw.githubusercontent.com/markgwharry/word-clock/main/esp/wordclock/gifs/sun.gif"};
+const int NUM_GIFS = 6;
+
 WordClock::WordClock(ClockDisplayHAL *clockDisplayHAL, WiFiTimeManager *networkManager, GifPlayer *gifPlayer)
-    : clockDisplayHAL(clockDisplayHAL), networkManager(networkManager), gifPlayer(gifPlayer), lastHour(-1), allLastHighlightedWords(""), gifDownloaded(false) {}
+    : clockDisplayHAL(clockDisplayHAL), networkManager(networkManager), gifPlayer(gifPlayer), lastHour(-1), allLastHighlightedWords("") {}
 
 void WordClock::setup()
 {
-    downloadGIF();
+    downloadAndPlayRandomGIF();
 }
 
-void WordClock::downloadGIF()
+void WordClock::downloadAndPlayRandomGIF()
 {
-    if (!gifDownloaded)
+    int gifIndex = random(0, NUM_GIFS);
+    const char *gifUrl = GIF_URLS[gifIndex];
+
+    SERIAL_PRINT("Downloading GIF: ");
+    SERIAL_PRINTLN(gifUrl);
+
+    if (networkManager->downloadGIF(gifUrl))
     {
-        const char *gifUrl = "https://raw.githubusercontent.com/johniak/word-clock/refs/heads/main/raspberry-pi/heart_art_small.gif";
-        if (networkManager->downloadGIF(gifUrl))
+        uint8_t *gifBuffer = networkManager->getGifBuffer();
+        size_t gifSize = networkManager->getGifBufferSize();
+        if (gifSize > 0 && gifBuffer != nullptr)
         {
-            uint8_t *gifBuffer = networkManager->getGifBuffer();
-            size_t gifSize = networkManager->getGifBufferSize();
-            if (gifSize > 0 && gifBuffer != nullptr)
+            if (gifPlayer->loadGIF(gifBuffer, gifSize))
             {
-                if (gifPlayer->loadGIF(gifBuffer, gifSize))
-                {
-                    gifDownloaded = true;
-                    SERIAL_PRINTLN("GIF downloaded and loaded successfully.");
-                }
+                SERIAL_PRINTLN("GIF downloaded and loaded successfully.");
+                gifPlayer->playGIF(4000);
+                clockDisplayHAL->clearPixels(false);
             }
         }
-        else
-        {
-            SERIAL_PRINTLN("Failed to download GIF.");
-        }
+    }
+    else
+    {
+        SERIAL_PRINTLN("Failed to download GIF.");
     }
 }
 
@@ -96,11 +108,7 @@ void WordClock::displayTime()
     if (hour != lastHour && minute == 0)
     {
         lastHour = hour;
-        if (gifDownloaded)
-        {
-            gifPlayer->playGIF(4000);
-        }
-        clockDisplayHAL->clearPixels(false);
+        downloadAndPlayRandomGIF();
     }
 
     highlightWord("IT", getRandomColor());
