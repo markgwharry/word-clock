@@ -1,8 +1,9 @@
 # Arduino IDE Setup Guide for Word Clock (ESP32-C3)
 
-## Your Configuration (Already Set Up!)
-✅ WiFi SSID: `Mark & Kiwi IoT`
-✅ WiFi Password: `49Fmn5p5`
+## Your Configuration
+
+⚠️ WiFi SSID and password: copy `src/config.h.example` to `src/config.h` and fill them in
+before flashing. `config.h` is gitignored — do not commit real credentials.
 ✅ Timezone: UK (GMT/UTC with BST daylight saving)
 ✅ LED Pin: GPIO 8 (common for ESP32-C3)
 
